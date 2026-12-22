@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0341f19] - 2026-12-22 12:03:10 IST
+
+- **Progression**: `65b4cae` --> `6bf4b1e` --> `0341f19`
+- **Old Commit Hash**: `65b4cae`
+- **New Commit Hash**: `0341f19`
+- **Timestamp (IST)**: `2026-12-22 12:03:10 IST`
+- **Commit Message**: `feat(detail): build M5 record detail with quick status updates and timeline`
+
+### Progression Summary
+- Built M5 RecordDetailScreen with record metadata, quick status chips, an update note composer, and a chronological update timeline.
+- Wired tracker cards to open the detail view and added edit and confirmed delete actions that refresh the tracker list.
+- Added seven detail widget tests and updated the tracker edit test for the new detail-first flow.
+- Verified flutter analyze clean and all 29 tests passing; captured 05-record-detail.png in Chrome.
+
+### Keylogger Report
+- No .log file exists in setup/keylogger/Windows/logs/ (directory contains only .gitkeep).
+- No keylogger session was recorded or fabricated for this checkpoint.
+- Committed M5 record detail, tests, and screenshot without keylog data.
+
+---
+
 ## [65b4cae] - 2026-12-22 11:31:50 IST
 
 - **Progression**: `dc8b545` --> `a2f9586` --> `65b4cae`
