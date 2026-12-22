@@ -9,7 +9,7 @@ import '../models/status_summary.dart';
 import '../models/tracker_record.dart';
 
 class TrackivaController extends ChangeNotifier {
-  final LocalStorageService? storage;
+  final LocalStorageService? _storage;
 
   List<TrackerRecord> _records = [];
   List<AwarenessResource> _resources = kSeedResources;
@@ -18,7 +18,7 @@ class TrackivaController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _initialized = false;
 
-  TrackivaController({this.storage});
+  TrackivaController({this._storage});
 
   bool get initialized => _initialized;
 
@@ -36,11 +36,11 @@ class TrackivaController extends ChangeNotifier {
       _resources.where((r) => r.type == ResourceType.responsibility).length;
 
   StatusSummary get summary => StatusSummary.compute(
-        records: _records,
-        checkedResponsibilities: _checkedResponsibilities.length,
-        totalResponsibilities: totalResponsibilities,
-        bookmarkedResources: _bookmarks.length,
-      );
+    records: _records,
+    checkedResponsibilities: _checkedResponsibilities.length,
+    totalResponsibilities: totalResponsibilities,
+    bookmarkedResources: _bookmarks.length,
+  );
 
   List<({TrackerRecord record, RecordUpdate update})> recentUpdates({
     int limit = 6,
@@ -68,30 +68,35 @@ class TrackivaController extends ChangeNotifier {
 
   Future<void> initialize() async {
     _resources = kSeedResources;
-    final storage = this.storage;
-    if (storage != null) {
-      final storedRecords = storage.loadRecords();
+    if (_storage != null) {
+      final storedRecords = _storage.loadRecords();
       if (storedRecords != null) {
         _records = storedRecords;
       } else {
         _records = buildSeedRecords();
-        await storage.saveRecords(_records);
+        await _storage.saveRecords(_records);
       }
-      _checkedResponsibilities = storage.loadCheckedResponsibilities();
+      _checkedResponsibilities = _storage.loadCheckedResponsibilities();
       if (_checkedResponsibilities.isEmpty && storedRecords == null) {
         // Seed two completed starter checks for a realistic initial experience
-        _checkedResponsibilities = {'resp-accurate-entries', 'resp-protect-privacy'};
-        await storage.saveCheckedResponsibilities(_checkedResponsibilities);
+        _checkedResponsibilities = {
+          'resp-accurate-entries',
+          'resp-protect-privacy',
+        };
+        await _storage.saveCheckedResponsibilities(_checkedResponsibilities);
       }
-      _bookmarks = storage.loadBookmarks();
+      _bookmarks = _storage.loadBookmarks();
       if (_bookmarks.isEmpty && storedRecords == null) {
         _bookmarks = {'def-awareness-tracker', 'right-clear-info'};
-        await storage.saveBookmarks(_bookmarks);
+        await _storage.saveBookmarks(_bookmarks);
       }
-      _themeMode = storage.loadThemeMode();
+      _themeMode = _storage.loadThemeMode();
     } else {
       _records = buildSeedRecords();
-      _checkedResponsibilities = {'resp-accurate-entries', 'resp-protect-privacy'};
+      _checkedResponsibilities = {
+        'resp-accurate-entries',
+        'resp-protect-privacy',
+      };
       _bookmarks = {'def-awareness-tracker', 'right-clear-info'};
     }
     _initialized = true;
@@ -162,7 +167,8 @@ class TrackivaController extends ChangeNotifier {
         RecordUpdate(
           id: _generateId('upd'),
           timestamp: now,
-          note: 'Status updated from "${existing.status.label}" to "${status.label}".',
+          note:
+              'Status updated from "${existing.status.label}" to "${status.label}".',
           previousStatus: existing.status,
           newStatus: status,
         ),
@@ -203,7 +209,8 @@ class TrackivaController extends ChangeNotifier {
     final idx = _records.indexWhere((r) => r.id == recordId);
     if (idx == -1) return;
     final trimmed = note.trim();
-    if (trimmed.isEmpty && (newStatus == null || newStatus == _records[idx].status)) {
+    if (trimmed.isEmpty &&
+        (newStatus == null || newStatus == _records[idx].status)) {
       return;
     }
 
@@ -247,7 +254,7 @@ class TrackivaController extends ChangeNotifier {
       _checkedResponsibilities = Set<String>.from(_checkedResponsibilities)
         ..add(resourceId);
     }
-    await storage?.saveCheckedResponsibilities(_checkedResponsibilities);
+    await _storage?.saveCheckedResponsibilities(_checkedResponsibilities);
     notifyListeners();
   }
 
@@ -257,28 +264,31 @@ class TrackivaController extends ChangeNotifier {
     } else {
       _bookmarks = Set<String>.from(_bookmarks)..add(resourceId);
     }
-    await storage?.saveBookmarks(_bookmarks);
+    await _storage?.saveBookmarks(_bookmarks);
     notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
     _themeMode = mode;
-    await storage?.saveThemeMode(mode);
+    await _storage?.saveThemeMode(mode);
     notifyListeners();
   }
 
   Future<void> resetDemoData() async {
     _records = buildSeedRecords();
-    _checkedResponsibilities = {'resp-accurate-entries', 'resp-protect-privacy'};
+    _checkedResponsibilities = {
+      'resp-accurate-entries',
+      'resp-protect-privacy',
+    };
     _bookmarks = {'def-awareness-tracker', 'right-clear-info'};
-    await storage?.saveRecords(_records);
-    await storage?.saveCheckedResponsibilities(_checkedResponsibilities);
-    await storage?.saveBookmarks(_bookmarks);
+    await _storage?.saveRecords(_records);
+    await _storage?.saveCheckedResponsibilities(_checkedResponsibilities);
+    await _storage?.saveBookmarks(_bookmarks);
     notifyListeners();
   }
 
   Future<void> _persistRecords() async {
-    await storage?.saveRecords(_records);
+    await _storage?.saveRecords(_records);
   }
 }
