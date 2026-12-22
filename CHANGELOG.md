@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5169025] - 2026-12-22 12:41:42 IST
+
+- **Progression**: `0341f19` --> `8f6f2fc` --> `5169025`
+- **Old Commit Hash**: `0341f19`
+- **New Commit Hash**: `5169025`
+- **Timestamp (IST)**: `2026-12-22 12:41:42 IST`
+- **Commit Message**: `feat(summary): build M6 status report with export, theme, and demo reset`
+
+### Progression Summary
+- Built the M6 Summary screen with a completion snapshot, status, category, and priority breakdowns, and learning progress.
+- Added a retrievable plain-text report preview with copy-to-clipboard, a theme mode selector, and a confirmed demo data reset.
+- Added five summary widget tests covering rendering, clipboard copy, theme switching, reset, and the empty state.
+- Verified flutter analyze clean and all 34 tests passing; captured 06-summary-report.png in Chrome.
+
+### Keylogger Report
+- No .log file exists in setup/keylogger/Windows/logs/ (directory contains only .gitkeep).
+- No keylogger session was recorded or fabricated for this checkpoint.
+- Committed M6 summary screen, tests, and screenshot without keylog data.
+
+---
+
 ## [0341f19] - 2026-12-22 12:03:10 IST
 
 - **Progression**: `65b4cae` --> `6bf4b1e` --> `0341f19`
