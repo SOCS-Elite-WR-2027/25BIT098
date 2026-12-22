@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dartui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/tracker_record.dart';

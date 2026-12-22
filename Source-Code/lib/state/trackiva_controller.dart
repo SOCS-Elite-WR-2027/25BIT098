@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dartui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/local_storage_service.dart';
 import '../data/seed_records.dart';
@@ -9,7 +9,7 @@ import '../models/status_summary.dart';
 import '../models/tracker_record.dart';
 
 class TrackivaController extends ChangeNotifier {
-  final LocalStorageService? _storage;
+  final LocalStorageService? storage;
 
   List<TrackerRecord> _records = [];
   List<AwarenessResource> _resources = kSeedResources;
@@ -18,7 +18,10 @@ class TrackivaController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _initialized = false;
 
-  TrackivaContrthis._storageoo_initialized;
+  TrackivaController({this.storage});
+
+  bool get initialized => _initialized;
+
   List<TrackerRecord> get records => List.unmodifiable(_records);
   List<AwarenessResource> get resources => List.unmodifiable(_resources);
   Set<String> get checkedResponsibilities =>
@@ -65,26 +68,27 @@ class TrackivaController extends ChangeNotifier {
 
   Future<void> initialize() async {
     _resources = kSeedResources;
-    if (_storage != null) {
-      final storedRecords = _storage.loadRecords();
+    final storage = this.storage;
+    if (storage != null) {
+      final storedRecords = storage.loadRecords();
       if (storedRecords != null) {
         _records = storedRecords;
       } else {
         _records = buildSeedRecords();
-        await _storage.saveRecords(_records);
+        await storage.saveRecords(_records);
       }
-      _checkedResponsibilities = _storage.loadCheckedResponsibilities();
+      _checkedResponsibilities = storage.loadCheckedResponsibilities();
       if (_checkedResponsibilities.isEmpty && storedRecords == null) {
         // Seed two completed starter checks for a realistic initial experience
         _checkedResponsibilities = {'resp-accurate-entries', 'resp-protect-privacy'};
-        await _storage.saveCheckedResponsibilities(_checkedResponsibilities);
+        await storage.saveCheckedResponsibilities(_checkedResponsibilities);
       }
-      _bookmarks = _storage.loadBookmarks();
+      _bookmarks = storage.loadBookmarks();
       if (_bookmarks.isEmpty && storedRecords == null) {
         _bookmarks = {'def-awareness-tracker', 'right-clear-info'};
-        await _storage.saveBookmarks(_bookmarks);
+        await storage.saveBookmarks(_bookmarks);
       }
-      _themeMode = _storage.loadThemeMode();
+      _themeMode = storage.loadThemeMode();
     } else {
       _records = buildSeedRecords();
       _checkedResponsibilities = {'resp-accurate-entries', 'resp-protect-privacy'};
@@ -243,7 +247,7 @@ class TrackivaController extends ChangeNotifier {
       _checkedResponsibilities = Set<String>.from(_checkedResponsibilities)
         ..add(resourceId);
     }
-    await _storage?.saveCheckedResponsibilities(_checkedResponsibilities);
+    await storage?.saveCheckedResponsibilities(_checkedResponsibilities);
     notifyListeners();
   }
 
@@ -253,14 +257,14 @@ class TrackivaController extends ChangeNotifier {
     } else {
       _bookmarks = Set<String>.from(_bookmarks)..add(resourceId);
     }
-    await _storage?.saveBookmarks(_bookmarks);
+    await storage?.saveBookmarks(_bookmarks);
     notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
     _themeMode = mode;
-    await _storage?.saveThemeMode(mode);
+    await storage?.saveThemeMode(mode);
     notifyListeners();
   }
 
@@ -268,13 +272,13 @@ class TrackivaController extends ChangeNotifier {
     _records = buildSeedRecords();
     _checkedResponsibilities = {'resp-accurate-entries', 'resp-protect-privacy'};
     _bookmarks = {'def-awareness-tracker', 'right-clear-info'};
-    await _storage?.saveRecords(_records);
-    await _storage?.saveCheckedResponsibilities(_checkedResponsibilities);
-    await _storage?.saveBookmarks(_bookmarks);
+    await storage?.saveRecords(_records);
+    await storage?.saveCheckedResponsibilities(_checkedResponsibilities);
+    await storage?.saveBookmarks(_bookmarks);
     notifyListeners();
   }
 
   Future<void> _persistRecords() async {
-    await _storage?.saveRecords(_records);
+    await storage?.saveRecords(_records);
   }
 }

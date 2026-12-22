@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dartui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/awareness_resource.dart';
 import '../../state/trackiva_controller.dart';

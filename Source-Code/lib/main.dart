@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dartui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'data/local_storage_service.dart';
