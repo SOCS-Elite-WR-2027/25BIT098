@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [dc8b545] - 2026-12-22 11:00:51 IST
+
+- **Progression**: `4158835` --> `5a72b70` --> `dc8b545`
+- **Old Commit Hash**: `4158835`
+- **New Commit Hash**: `dc8b545`
+- **Timestamp (IST)**: `2026-12-22 11:00:51 IST`
+- **Commit Message**: `feat(learn): build M3 learn hub with search, checklist, and guide detail`
+
+### Progression Summary
+- Built the M3 Learn Hub with header stats, keyword search, type filters, and four grouped resource sections.
+- Added the interactive responsibilities checklist and bookmark controls wired to TrackivaController persistence.
+- Implemented GuideDetailScreen with full content, key points, examples, and a prefilled tracker record shortcut.
+- Added six widget tests; flutter analyze is clean, all 14 tests pass, and 03-learn-hub.png was captured in Chrome.
+
+### Keylogger Report
+- No .log file exists in setup/keylogger/Windows/logs/ (directory contains only .gitkeep).
+- No keylogger session was recorded or fabricated for this checkpoint.
+- Committed M3 Learn hub, tests, and screenshot without keylog data.
+
+---
+
 ## [4158835] - 2026-12-22 10:42:35 IST
 
 - **Progression**: `4572692` --> `4158835`
