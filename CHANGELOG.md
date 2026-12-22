@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4158835] - 2026-12-22 10:42:35 IST
+
+- **Progression**: `4572692` --> `4158835`
+- **Old Commit Hash**: `4572692`
+- **New Commit Hash**: `4158835`
+- **Timestamp (IST)**: `2026-12-22 10:42:35 IST`
+- **Commit Message**: `feat(overview): build M2 overview dashboard with KPIs and activity feed`
+
+### Progression Summary
+- Implemented M2 Overview dashboard with live KPI cards, progress ring, category breakdown bars, quick actions, and recent updates feed.
+- Added responsive wide/narrow layouts and overview widget tests covering rendering, metric refresh, and navigation.
+- Captured real Chrome screenshot at assets/screenshots/02-overview-dashboard.png.
+- Verified flutter analyze clean and flutter test passing with 8 tests.
+
+### Keylogger Report
+- No .log file exists in setup/keylogger/Windows/logs/ (directory contains only .gitkeep).
+- No keylogger session was recorded or fabricated for this checkpoint.
+- Committed M2 dashboard, tests, and screenshot without keylog data.
+
+---
+
 ## [2bbd485] - 2026-12-21 15:12:14 IST
 
 - **Progression**: `0bc95d4` --> `2bbd485`
