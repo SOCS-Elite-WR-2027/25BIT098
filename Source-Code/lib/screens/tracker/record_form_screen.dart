@@ -6,11 +6,17 @@ import '../../state/trackiva_controller.dart';
 class RecordFormScreen extends StatelessWidget {
   final TrackivaController controller;
   final TrackerRecord? existingRecord;
+  final String? initialTitle;
+  final RecordCategory? initialCategory;
+  final String? initialSummary;
 
   const RecordFormScreen({
     super.key,
     required this.controller,
     this.existingRecord,
+    this.initialTitle,
+    this.initialCategory,
+    this.initialSummary,
   });
 
   @override
