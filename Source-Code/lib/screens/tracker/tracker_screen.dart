@@ -7,6 +7,7 @@ import '../../state/trackiva_controller.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/responsive_body.dart';
 import '../../widgets/status_badge.dart';
+import 'record_detail_screen.dart';
 import 'record_form_screen.dart';
 
 enum _SortOption {
@@ -89,12 +90,12 @@ class _TrackerScreenState extends State<TrackerScreen> {
     );
   }
 
-  void _openEdit(TrackerRecord record) {
+  void _openDetail(TrackerRecord record) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => RecordFormScreen(
+        builder: (_) => RecordDetailScreen(
           controller: widget.controller,
-          existingRecord: record,
+          recordId: record.id,
         ),
       ),
     );
@@ -313,7 +314,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                             width: cardWidth,
                             child: _RecordCard(
                               record: record,
-                              onTap: () => _openEdit(record),
+                              onTap: () => _openDetail(record),
                             ),
                           ),
                       ],

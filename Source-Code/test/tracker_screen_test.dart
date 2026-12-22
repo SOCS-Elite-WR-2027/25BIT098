@@ -132,6 +132,10 @@ void main() {
     await tester.tap(title);
     await tester.pumpAndSettle();
 
+    expect(find.text('Record Details'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Edit Record'), findsOneWidget);
     await tester.enterText(
       find.byType(TextFormField).at(0),
@@ -143,7 +147,10 @@ void main() {
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Review Updated Privacy Notice'), findsOneWidget);
+    expect(
+      find.text('Review Updated Privacy Notice'),
+      findsOneWidget,
+    );
     final updated = controller.findRecord('rec-privacy-notice');
     expect(updated!.updates.length, 4);
   });
