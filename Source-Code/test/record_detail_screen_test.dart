@@ -4,13 +4,13 @@ import 'package:trackiva/app.dart';
 import 'package:trackiva/models/tracker_record.dart';
 import 'package:trackiva/state/trackiva_controller.dart';
 
+import 'support/test_controller.dart';
+
 Future<TrackivaController> _openRecordDetail(
   WidgetTester tester, {
   String title = 'Review Data Privacy Notice',
 }) async {
-  final controller = TrackivaController();
-  await controller.initialize();
-  await controller.signIn(email: 'tester@example.com');
+  final controller = await createSignedInController();
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Tracker'));

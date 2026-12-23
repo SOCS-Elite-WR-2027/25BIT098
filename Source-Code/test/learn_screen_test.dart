@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trackiva/app.dart';
 import 'package:trackiva/state/trackiva_controller.dart';
 
+import 'support/test_controller.dart';
+
 Future<TrackivaController> _openLearnTab(WidgetTester tester) async {
-  final controller = TrackivaController();
-  await controller.initialize();
-  await controller.signIn(email: 'tester@example.com');
+  final controller = await createSignedInController();
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Learn'));
@@ -70,7 +70,10 @@ void main() {
     await tester.tap(checkbox);
     await tester.pumpAndSettle();
 
-    expect(controller.isResponsibilityChecked('resp-accurate-entries'), isFalse);
+    expect(
+      controller.isResponsibilityChecked('resp-accurate-entries'),
+      isFalse,
+    );
     expect(find.textContaining('1 of 5 acknowledged'), findsOneWidget);
   });
 

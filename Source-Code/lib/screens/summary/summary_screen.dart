@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/status_summary.dart';
 import '../../models/tracker_record.dart';
+import '../../services/auth_service.dart';
 import '../../state/trackiva_controller.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/responsive_body.dart';
@@ -18,9 +19,9 @@ class SummaryScreen extends StatelessWidget {
   Future<void> _copyReport(BuildContext context, String report) async {
     await Clipboard.setData(ClipboardData(text: report));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Report copied to clipboard')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Report copied to clipboard')));
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -46,8 +47,19 @@ class SummaryScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await controller.signOut();
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await controller.signOut();
+    } on AuthFailure catch (failure) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failure.message)));
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not sign out. Please try again.')),
+      );
+    }
   }
 
   @override
@@ -271,10 +283,8 @@ class _HeroChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -326,8 +336,7 @@ class _StatusBreakdownCard extends StatelessWidget {
             const SizedBox(height: 14),
             if (total == 0)
               _EmptyNote(
-                message:
-                    'No records yet. Add one from the Tracker tab or reset demo data below.',
+                message: 'No records yet. Add one from the Tracker tab or reset demo data below.',
               )
             else ...[
               for (final status in RecordStatus.values)
@@ -801,9 +810,8 @@ class _SettingsCard extends StatelessWidget {
 
     await controller.resetDemoData();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Demo data restored')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Demo data restored')));
   }
 
   @override

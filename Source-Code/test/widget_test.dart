@@ -7,6 +7,9 @@ import 'package:trackiva/models/status_summary.dart';
 import 'package:trackiva/models/tracker_record.dart';
 import 'package:trackiva/state/trackiva_controller.dart';
 
+import 'support/fake_auth_service.dart';
+import 'support/test_controller.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -16,7 +19,10 @@ void main() {
     'TrackivaController initializes with seeded records and guides',
     () async {
       final storage = await LocalStorageService.create();
-      final controller = TrackivaController(storage: storage);
+      final controller = TrackivaController(
+        storage: storage,
+        authService: FakeAuthService(),
+      );
       await controller.initialize();
 
       expect(controller.initialized, isTrue);
@@ -68,7 +74,10 @@ void main() {
     'LocalStorageService persists records and checklist across reloads',
     () async {
       final storage = await LocalStorageService.create();
-      final first = TrackivaController(storage: storage);
+      final first = TrackivaController(
+        storage: storage,
+        authService: FakeAuthService(),
+      );
       await first.initialize();
       await first.addRecord(
         title: 'Confirm Support Contacts',
@@ -79,7 +88,10 @@ void main() {
       );
       await first.toggleResponsibility('resp-regular-review');
 
-      final second = TrackivaController(storage: storage);
+      final second = TrackivaController(
+        storage: storage,
+        authService: FakeAuthService(),
+      );
       await second.initialize();
       expect(second.records.length, 7);
       expect(second.isResponsibilityChecked('resp-regular-review'), isTrue);
@@ -89,9 +101,7 @@ void main() {
   testWidgets('AppShell renders all 4 tabs and switches destinations', (
     tester,
   ) async {
-    final controller = TrackivaController();
-    await controller.initialize();
-    await controller.signIn(email: 'tester@example.com');
+    final controller = await createSignedInController();
 
     await tester.pumpWidget(TrackivaApp(controller: controller));
     await tester.pumpAndSettle();

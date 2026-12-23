@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/local_storage_service.dart';
@@ -7,26 +9,31 @@ import '../models/awareness_resource.dart';
 import '../models/record_update.dart';
 import '../models/status_summary.dart';
 import '../models/tracker_record.dart';
+import '../services/auth_service.dart';
 
 class TrackivaController extends ChangeNotifier {
   final LocalStorageService? _storage;
+  final AuthService _authService;
+  StreamSubscription<AuthUser?>? _authSubscription;
 
   List<TrackerRecord> _records = [];
   List<AwarenessResource> _resources = kSeedResources;
   Set<String> _checkedResponsibilities = {};
   Set<String> _bookmarks = {};
   ThemeMode _themeMode = ThemeMode.system;
-  String? _userEmail;
-  bool _rememberMe = false;
+  AuthUser? _currentUser;
   bool _initialized = false;
 
-  TrackivaController({this._storage});
+  TrackivaController({this._storage, AuthService? authService})
+    : _authService = authService ?? SupabaseAuthService();
 
   bool get initialized => _initialized;
 
-  bool get isSignedIn => _userEmail != null;
-  String? get userEmail => _userEmail;
-  bool get rememberMe => _rememberMe;
+  bool get isSignedIn => _currentUser != null;
+  AuthUser? get currentUser => _currentUser;
+  String? get userEmail => _currentUser?.email;
+  String? get username => _currentUser?.username;
+  String get displayName => _currentUser?.displayName ?? '';
 
   List<TrackerRecord> get records => List.unmodifiable(_records);
   List<AwarenessResource> get resources => List.unmodifiable(_resources);
@@ -97,8 +104,6 @@ class TrackivaController extends ChangeNotifier {
         await _storage.saveBookmarks(_bookmarks);
       }
       _themeMode = _storage.loadThemeMode();
-      _userEmail = _storage.loadRememberedEmail();
-      _rememberMe = _userEmail != null;
     } else {
       _records = buildSeedRecords();
       _checkedResponsibilities = {
@@ -107,6 +112,8 @@ class TrackivaController extends ChangeNotifier {
       };
       _bookmarks = {'def-awareness-tracker', 'right-clear-info'};
     }
+    _bindAuthState();
+    _updateAuthUser(_authService.currentUser);
     _initialized = true;
     notifyListeners();
   }
@@ -276,23 +283,48 @@ class TrackivaController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signIn({
+  Future<void> signIn({required String email, required String password}) async {
+    await _authService.signIn(email: email, password: password);
+    _updateAuthUser(_authService.currentUser);
+  }
+
+  Future<void> signUp({
     required String email,
-    bool rememberMe = false,
+    required String password,
+    String? username,
   }) async {
-    final normalized = email.trim();
-    _userEmail = normalized;
-    _rememberMe = rememberMe;
-    await _storage?.saveSession(email: normalized, rememberMe: rememberMe);
-    notifyListeners();
+    await _authService.signUp(
+      email: email,
+      password: password,
+      username: username,
+    );
+    _updateAuthUser(_authService.currentUser);
+  }
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _authService.sendPasswordResetEmail(email);
   }
 
   Future<void> signOut() async {
-    if (_userEmail == null && !_rememberMe) return;
-    _userEmail = null;
-    _rememberMe = false;
-    await _storage?.clearSession();
+    await _authService.signOut();
+    _updateAuthUser(null);
+  }
+
+  void _bindAuthState() {
+    _authSubscription?.cancel();
+    _authSubscription = _authService.authStateChanges.listen(_updateAuthUser);
+  }
+
+  void _updateAuthUser(AuthUser? user) {
+    if (_currentUser == user) return;
+    _currentUser = user;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

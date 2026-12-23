@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trackiva/app.dart';
 import 'package:trackiva/state/trackiva_controller.dart';
 
+import 'support/test_controller.dart';
+
 Future<TrackivaController> _openTrackerTab(WidgetTester tester) async {
-  final controller = TrackivaController();
-  await controller.initialize();
-  await controller.signIn(email: 'tester@example.com');
+  final controller = await createSignedInController();
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Tracker'));
@@ -148,10 +148,7 @@ void main() {
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Review Updated Privacy Notice'),
-      findsOneWidget,
-    );
+    expect(find.text('Review Updated Privacy Notice'), findsOneWidget);
     final updated = controller.findRecord('rec-privacy-notice');
     expect(updated!.updates.length, 4);
   });

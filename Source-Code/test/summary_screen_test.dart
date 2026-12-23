@@ -5,10 +5,10 @@ import 'package:trackiva/app.dart';
 import 'package:trackiva/models/tracker_record.dart';
 import 'package:trackiva/state/trackiva_controller.dart';
 
+import 'support/test_controller.dart';
+
 Future<TrackivaController> _openSummaryTab(WidgetTester tester) async {
-  final controller = TrackivaController();
-  await controller.initialize();
-  await controller.signIn(email: 'tester@example.com');
+  final controller = await createSignedInController();
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Summary'));
@@ -121,9 +121,7 @@ void main() {
   testWidgets('Summary shows an empty state when all records are removed', (
     tester,
   ) async {
-    final controller = TrackivaController();
-    await controller.initialize();
-    await controller.signIn(email: 'tester@example.com');
+    final controller = await createSignedInController();
     for (final record in controller.records.toList()) {
       await controller.deleteRecord(record.id);
     }
