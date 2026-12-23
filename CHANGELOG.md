@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6e3c515] - 2026-12-23 11:08:52 IST
+
+- **Progression**: `037ebbd` --> `6e3c515`
+- **Old Commit Hash**: `037ebbd`
+- **New Commit Hash**: `6e3c515`
+- **Timestamp (IST)**: `2026-12-23 11:08:52 IST`
+- **Commit Message**: `Login page`
+
+### Progression Summary
+Added an offline-first Material 3 login screen with email/password validation and a password visibility toggle.
+Implemented local mock sign-in with a Remember me session persisted through shared_preferences and a confirmed Sign Out action in Summary.
+Updated app routing to open on login unless a remembered session exists, and refreshed widget tests to sign in before home coverage.
+Verified flutter analyze is clean and all 40 widget tests pass.
+
+### Keylogger Report
+No .log file exists in setup/keylogger/Windows/logs/ (directory contains only .gitkeep).
+No keylogger session was recorded or fabricated for this checkpoint.
+Committed the login screen, session persistence, routing updates, and tests without keylog data.
+
+---
+
 ## [5169025] - 2026-12-22 12:41:42 IST
 
 - **Progression**: `0341f19` --> `8f6f2fc` --> `5169025`
