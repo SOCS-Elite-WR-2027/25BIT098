@@ -72,10 +72,36 @@ class LocalStorageService {
     await _prefs.setString(AppConstants.themeModeStorageKey, mode.name);
   }
 
+  String? loadRememberedEmail() {
+    if (!(_prefs.getBool(AppConstants.rememberMeStorageKey) ?? false)) {
+      return null;
+    }
+    final email = _prefs.getString(AppConstants.authEmailStorageKey);
+    return (email == null || email.isEmpty) ? null : email;
+  }
+
+  Future<void> saveSession({
+    required String email,
+    required bool rememberMe,
+  }) async {
+    await _prefs.setBool(AppConstants.rememberMeStorageKey, rememberMe);
+    if (rememberMe) {
+      await _prefs.setString(AppConstants.authEmailStorageKey, email);
+    } else {
+      await _prefs.remove(AppConstants.authEmailStorageKey);
+    }
+  }
+
+  Future<void> clearSession() async {
+    await _prefs.remove(AppConstants.authEmailStorageKey);
+    await _prefs.remove(AppConstants.rememberMeStorageKey);
+  }
+
   Future<void> clearAll() async {
     await _prefs.remove(AppConstants.recordsStorageKey);
     await _prefs.remove(AppConstants.checkedRespStorageKey);
     await _prefs.remove(AppConstants.bookmarksStorageKey);
     await _prefs.remove(AppConstants.themeModeStorageKey);
+    await clearSession();
   }
 }

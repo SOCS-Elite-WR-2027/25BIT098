@@ -23,13 +23,63 @@ class SummaryScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.logout_rounded),
+        title: const Text('Sign out?'),
+        content: Text(
+          controller.userEmail == null
+              ? 'You will return to the sign-in screen.'
+              : 'Signed in as ${controller.userEmail}. You will return to the sign-in screen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await controller.signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary = controller.summary;
     final report = summary.toPlainTextReport();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Status Summary')),
+      appBar: AppBar(
+        title: const Text('Status Summary'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Account menu',
+            icon: const Icon(Icons.account_circle_outlined),
+            onSelected: (value) {
+              if (value == 'sign_out') _confirmSignOut(context);
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'sign_out',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout_rounded, size: 18),
+                    SizedBox(width: 8),
+                    Text('Sign Out'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         child: ResponsiveBody(
           child: LayoutBuilder(

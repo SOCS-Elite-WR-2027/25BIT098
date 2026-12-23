@@ -8,6 +8,7 @@ import 'package:trackiva/state/trackiva_controller.dart';
 Future<TrackivaController> _openSummaryTab(WidgetTester tester) async {
   final controller = TrackivaController();
   await controller.initialize();
+  await controller.signIn(email: 'tester@example.com');
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Summary'));
@@ -122,6 +123,7 @@ void main() {
   ) async {
     final controller = TrackivaController();
     await controller.initialize();
+    await controller.signIn(email: 'tester@example.com');
     for (final record in controller.records.toList()) {
       await controller.deleteRecord(record.id);
     }

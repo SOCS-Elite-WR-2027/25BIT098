@@ -6,6 +6,7 @@ import 'package:trackiva/state/trackiva_controller.dart';
 Future<TrackivaController> _openLearnTab(WidgetTester tester) async {
   final controller = TrackivaController();
   await controller.initialize();
+  await controller.signIn(email: 'tester@example.com');
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Learn'));

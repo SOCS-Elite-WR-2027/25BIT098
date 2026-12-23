@@ -16,11 +16,17 @@ class TrackivaController extends ChangeNotifier {
   Set<String> _checkedResponsibilities = {};
   Set<String> _bookmarks = {};
   ThemeMode _themeMode = ThemeMode.system;
+  String? _userEmail;
+  bool _rememberMe = false;
   bool _initialized = false;
 
   TrackivaController({this._storage});
 
   bool get initialized => _initialized;
+
+  bool get isSignedIn => _userEmail != null;
+  String? get userEmail => _userEmail;
+  bool get rememberMe => _rememberMe;
 
   List<TrackerRecord> get records => List.unmodifiable(_records);
   List<AwarenessResource> get resources => List.unmodifiable(_resources);
@@ -91,6 +97,8 @@ class TrackivaController extends ChangeNotifier {
         await _storage.saveBookmarks(_bookmarks);
       }
       _themeMode = _storage.loadThemeMode();
+      _userEmail = _storage.loadRememberedEmail();
+      _rememberMe = _userEmail != null;
     } else {
       _records = buildSeedRecords();
       _checkedResponsibilities = {
@@ -265,6 +273,25 @@ class TrackivaController extends ChangeNotifier {
       _bookmarks = Set<String>.from(_bookmarks)..add(resourceId);
     }
     await _storage?.saveBookmarks(_bookmarks);
+    notifyListeners();
+  }
+
+  Future<void> signIn({
+    required String email,
+    bool rememberMe = false,
+  }) async {
+    final normalized = email.trim();
+    _userEmail = normalized;
+    _rememberMe = rememberMe;
+    await _storage?.saveSession(email: normalized, rememberMe: rememberMe);
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    if (_userEmail == null && !_rememberMe) return;
+    _userEmail = null;
+    _rememberMe = false;
+    await _storage?.clearSession();
     notifyListeners();
   }
 

@@ -10,6 +10,7 @@ Future<TrackivaController> _openRecordDetail(
 }) async {
   final controller = TrackivaController();
   await controller.initialize();
+  await controller.signIn(email: 'tester@example.com');
   await tester.pumpWidget(TrackivaApp(controller: controller));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Tracker'));
