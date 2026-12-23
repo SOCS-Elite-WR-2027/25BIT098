@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../account_page.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
@@ -31,6 +32,15 @@ class OverviewScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppConstants.appName),
         actions: [
+          IconButton(
+            tooltip: 'Your Account',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AccountPage()),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Toggle theme',
             icon: Icon(
